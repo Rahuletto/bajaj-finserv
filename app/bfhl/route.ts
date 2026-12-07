@@ -8,9 +8,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json()
+    const body = (await req.json()) as { data?: string[] } | null
 
-    if (!body.data || !Array.isArray(body.data)) {
+    if (!body || !body.data || !Array.isArray(body.data)) {
       return Response.json(
         { error: "data field must be an array" },
         { status: 400 }
