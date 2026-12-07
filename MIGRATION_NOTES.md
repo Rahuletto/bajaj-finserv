@@ -129,3 +129,8 @@ Changed:
 `/tmp` tmpfs hit the user disk quota right after `bun install`; cleared only stale,
 regenerable `.next/cache` webpack caches in unrelated local verification checkouts
 (`main-verify`, `pr5-verify`, `lifeline-alert`). No source files or active builds affected.
+
+## Pull request
+
+- Branch: `feat/cloudflare-workers`, commit `b55343c`.
+- PR: https://github.com/Rahuletto/bajaj-finserv/pull/5 (base `main`). **Not merged.**
