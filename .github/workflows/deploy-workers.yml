@@ -53,5 +53,10 @@ jobs:
       - name: Build (vinext / Workers)
         run: bun run build:vinext
 
+      - name: Check Cloudflare credentials
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN secret is required"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Set CLOUDFLARE_ACCOUNT_ID as a repository variable or secret"; exit 1; }
+
       - name: Deploy to Cloudflare Workers
         run: npx --yes @vinext/cloudflare deploy

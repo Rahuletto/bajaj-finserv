@@ -133,4 +133,10 @@ regenerable `.next/cache` webpack caches in unrelated local verification checkou
 ## Pull request
 
 - Branch: `feat/cloudflare-workers`, commit `b55343c`.
+
+## Additive CI hardening (post-audit)
+
+Added a `Check Cloudflare credentials` step immediately before the deploy step in `.github/workflows/deploy-workers.yml`, using the same explicit non-empty guards as the nandhu-secret workflow: `test -n "$CLOUDFLARE_API_TOKEN"` and `test -n "$CLOUDFLARE_ACCOUNT_ID"`, each with an actionable `::error::` annotation and `exit 1`. This makes a missing credential fail fast with a clear message instead of an opaque CLI error; only credential names appear, never values.
+
+Everything else is unchanged, including the `main` trigger and `npx --yes @vinext/cloudflare deploy`. No deploy was run. YAML parse check: `python3 -c 'import yaml; yaml.safe_load(open(".github/workflows/deploy-workers.yml"))'` → exit 0.
 - PR: https://github.com/Rahuletto/bajaj-finserv/pull/5 (base `main`). **Not merged.**
