@@ -1,0 +1,62 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-workers
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Set CLOUDFLARE_API_TOKEN as an Actions secret. Account id may be a repo/org
+      # variable or a secret; no value is stored in this file.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Keep the existing Next.js toolchain working — this is a build gate, not a deploy.
+      - name: Build (Next.js)
+        run: bun run build
+
+      - name: Lint
+        run: bun run lint
+
+      # Worker binding/runtime declarations are generated, then the project is type-checked.
+      - name: Generate Cloudflare Worker types
+        run: bunx cf workers types
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Build (vinext / Workers)
+        run: bun run build:vinext
+
+      - name: Check Cloudflare credentials
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN secret is required"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Set CLOUDFLARE_ACCOUNT_ID as a repository variable or secret"; exit 1; }
+
+      - name: Deploy to Cloudflare Workers
+        run: npx --yes @vinext/cloudflare deploy

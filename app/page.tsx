@@ -59,7 +59,7 @@ export default function Home() {
         body: JSON.stringify({ data: items }),
       });
       if (!res.ok) {
-        const err = await res.json();
+        const err = (await res.json()) as { error?: string };
         setError(err.error || "Something went wrong");
         return;
       }
